@@ -57,6 +57,9 @@ local D = {
 	DEFAULT_TIMELINE = { 20271, 5569, 20922, 20927, 10312 },
 	-- default "press this" priority: Holy Shield, Judgement, Consecration, Holy Strike, Exorcism
 	DEFAULT_PRIORITY = { 20927, 20271, 20922, 5569, 10312 },
+	-- control spells: never put on the timeline by themselves when learned
+	-- (Hammer of Justice, Turn Undead)
+	NOT_ROTATION = { 853, 2878 },
 	-- only used if the client can't report base cooldowns
 	FALLBACK_TIMELINE = { 20271, 5569, 14517, 20922, 20927, 10312, 24275, 5588, 2812, 31935 },
 }
@@ -116,6 +119,7 @@ function ns.BuildNames()
 	N.defaultTimeline  = NameSet(D.DEFAULT_TIMELINE)
 	N.fallbackTimeline = NameList(D.FALLBACK_TIMELINE)
 	N.defaultPriority  = NameList(D.DEFAULT_PRIORITY)
+	N.notRotation      = NameSet(D.NOT_ROTATION)
 
 	ns.N = N
 	ns.defaultTimelineSpells = N.defaultTimeline

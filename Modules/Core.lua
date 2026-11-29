@@ -606,6 +606,7 @@ local function Convert(db, f)
 			learn.avail = MapKeys(learn.avail, f)
 			learn.seals = MapKeys(learn.seals, f)
 		end
+		for k, set in pairs(tl.seen or {}) do tl.seen[k] = MapKeys(set, f) end
 	end
 	if b then
 		if b.blessing ~= nil then b.blessing = f(b.blessing) end

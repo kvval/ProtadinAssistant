@@ -202,6 +202,35 @@ function T:AddSpell(name)
 	self:RebuildEntries()
 end
 
+-- A spell learned for the first time on this character (not a new rank, not
+-- one that came back after a respec) joins the timeline at the end of the
+-- priority. The first time this runs, what the character already knows is
+-- only remembered; the first seconds after login (spellbook still filling)
+-- too. Control spells (NOT_ROTATION) are left alone.
+local function CharKey()
+	return ((UnitName and UnitName("player")) or "?") .. "-" .. ((GetRealmName and GetRealmName()) or "?")
+end
+
+function T:NoteNewSpells()
+	self.db.seen = self.db.seen or {}
+	local key = CharKey()
+	local seen = self.db.seen[key]
+	local firstTime = seen == nil
+	if firstTime then seen = {}; self.db.seen[key] = seen end
+	local quiet = firstTime or GetTime() < (self.newSpellsFrom or 0)
+	for _, s in ipairs(self.candidates or {}) do
+		if not s.isSeal and not seen[s.name] then
+			seen[s.name] = true
+			if not quiet and self.db.spells[s.name] == nil and not ns.N.notRotation[s.name] then
+				if not ns.defaultTimelineSpells[s.name] then self:AddSpell(s.name) end
+				ns.Print(L["%s added to the timeline."]:format(ns.SpellLink(s.spellID or s.name))
+					.. " " .. ns.OptionsLink())
+				if ns.RefreshOptions then ns.RefreshOptions() end
+			end
+		end
+	end
+end
+
 function T:RebuildEntries()
 	local entries, byName = {}, {}
 	for _, s in ipairs(self:OrderedCandidates()) do
@@ -384,7 +413,9 @@ function T:Enable()
 	nx:Hide()
 	self.nextIcon = nx
 
+	self.newSpellsFrom = GetTime() + 5
 	self:BuildCandidates()
+	self:NoteNewSpells()
 	self:ApplySettings()
 	self:RebuildEntries()
 	self:ScanSeal()
@@ -498,7 +529,7 @@ function T:OnEvent(event, ...)
 		self:AutoAdapt()
 	elseif event == "SPELLS_CHANGED" then
 		ns.ClearSpellCache()
-		self:BuildCandidates(); self:RebuildEntries()
+		self:BuildCandidates(); self:NoteNewSpells(); self:RebuildEntries()
 	elseif event == "UNIT_AURA" then
 		local _, info = ...
 		if ns.AuraUpdateTouches(info, self.isSealAura, self.isSealInstance) then

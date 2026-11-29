@@ -45,6 +45,8 @@ local KEYS = {
 	"Turn it off in %s.",
 	-- /protadin help (1.0.6)
 	"commands (/protadin or /pda):", "open the options", "lock the frames", "unlock the frames to move them", "put the frames back to their default places", "forget the learned priority", "debug info for bug reports", "this list",
+	-- new spells (1.0.9)
+	"%s added to the timeline.",
 }
 
 local T = {}
@@ -130,6 +132,7 @@ T.ruRU = {
 	["forget the learned priority"] = "забыть выученный приоритет",
 	["debug info for bug reports"] = "отладка для баг-репортов",
 	["this list"] = "этот список",
+	["%s added to the timeline."] = "%s добавлено на таймлайн.",
 }
 
 T.deDE = {
@@ -213,6 +216,7 @@ T.deDE = {
 	["forget the learned priority"] = "gelernte Priorität vergessen",
 	["debug info for bug reports"] = "Debug-Infos für Fehlerberichte",
 	["this list"] = "diese Liste",
+	["%s added to the timeline."] = "%s wurde zur Zeitleiste hinzugefügt.",
 }
 
 T.frFR = {
@@ -296,6 +300,7 @@ T.frFR = {
 	["forget the learned priority"] = "oublier la priorité apprise",
 	["debug info for bug reports"] = "infos de débogage pour signaler un bug",
 	["this list"] = "cette liste",
+	["%s added to the timeline."] = "%s ajouté à la frise.",
 }
 
 T.esES = {
@@ -379,6 +384,7 @@ T.esES = {
 	["forget the learned priority"] = "olvidar la prioridad aprendida",
 	["debug info for bug reports"] = "información de depuración para informes de errores",
 	["this list"] = "esta lista",
+	["%s added to the timeline."] = "%s añadido a la línea de tiempo.",
 }
 T.esMX = T.esES
 
@@ -463,6 +469,7 @@ T.ptBR = {
 	["forget the learned priority"] = "esquecer a prioridade aprendida",
 	["debug info for bug reports"] = "informações de depuração para relatar bugs",
 	["this list"] = "esta lista",
+	["%s added to the timeline."] = "%s adicionado à linha do tempo.",
 }
 
 T.itIT = {
@@ -546,6 +553,7 @@ T.itIT = {
 	["forget the learned priority"] = "dimentica la priorità appresa",
 	["debug info for bug reports"] = "info di debug per segnalare bug",
 	["this list"] = "questo elenco",
+	["%s added to the timeline."] = "%s aggiunto alla linea temporale.",
 }
 
 T.koKR = {
@@ -629,6 +637,7 @@ T.koKR = {
 	["forget the learned priority"] = "학습한 우선순위 지우기",
 	["debug info for bug reports"] = "버그 보고용 디버그 정보",
 	["this list"] = "이 목록",
+	["%s added to the timeline."] = "%s - 타임라인에 추가됨.",
 }
 
 T.zhCN = {
@@ -712,6 +721,7 @@ T.zhCN = {
 	["forget the learned priority"] = "清除学到的优先级",
 	["debug info for bug reports"] = "用于报告错误的调试信息",
 	["this list"] = "本列表",
+	["%s added to the timeline."] = "%s 已加入时间轴。",
 }
 
 T.zhTW = {
@@ -795,6 +805,7 @@ T.zhTW = {
 	["forget the learned priority"] = "清除學到的優先順序",
 	["debug info for bug reports"] = "用於回報錯誤的除錯資訊",
 	["this list"] = "本列表",
+	["%s added to the timeline."] = "%s 已加入時間軸。",
 }
 
 local strings = T[GetLocale()]
