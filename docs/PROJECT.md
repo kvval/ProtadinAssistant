@@ -1,7 +1,7 @@
 # Protadin Assistant - project notes
 
 Addon for Protection Paladins in **World of Warcraft: Forever**. Author on CurseForge: Lori Quaid. License: MIT.
-Current version: **1.0.9**, published on CurseForge and GitHub Releases on 2026-11-28 (all releases since 1.0.3 go through GitHub Actions).
+Current version: **1.0.9**, published on CurseForge and GitHub Releases on 2026-11-29 (all releases since 1.0.3 go through GitHub Actions).
 
 Links: [CurseForge](https://www.curseforge.com/wow/addons/protadin-assistant) (project 1826638) · [GitHub](https://github.com/kvval/ProtadinAssistant)
 
@@ -49,6 +49,8 @@ Test character: Lori-Quaid (Protection paladin, English client).
 - **Suggest next:** gold icon, 132% size, pulsing glow = first ready, usable (incl. enough mana), in-range spell by priority; for the seal it shows the most used seal. A spell arriving at "now" turns into it seamlessly (no pop).
 - **Highlight upcoming:** spells ready within 1.5 s grow smoothly to the "Suggest next" size, the border fades to gold.
 - **Rotation, by prio:** one list of numbered drop-downs (position = priority; "- none -" removes a spell; "+ add a spell" adds one).
+- **Which spells can be on the timeline** (`T:BuildCandidates`): from the current spellbook, not passive, not a buff (seals, blessings, auras, Righteous Fury are tracked elsewhere), base cooldown 2-60 s, plus the "Seal" entry. On by default: Judgement, Holy Strike, Consecration, Holy Shield, Exorcism and Seal; others are offered under "+ add a spell". Since 1.0.9 spells learned later are added by themselves (see History).
+- **Cooldown durations:** out of combat read from the client (on events); in combat from our timers started by casts, duration = tooltip ("8 sec cooldown", talents and gear counted in) → learned → base. Checked 2026-11-29: the Shieldsworn talent (Holy Strike 10 → 6 s) showed up as `tip=6 cd=6` with nothing to do.
 
 **Priority from your play:** records pairwise choices (cast A while B was also ready). After 20 choices it offers an order (Apply / Forget). Details: casts that just follow the "Suggest next" hint are not learned (else the order confirms itself); every new choice ages old ones (half-life 500 choices); a pair counts only with ≥5 weighted comparisons and a winner whose Wilson lower bound (90%) is above 50%, so a few lucky casts (e.g. Exorcism 6:4) can't decide the order. Situational spells - castable in under half of the moments they are off cooldown (≥10 weighted observations, `learn.avail`), e.g. Exorcism, Hammer of Wrath - are left out of learning and keep the place the player gave them; shown in [brackets] in the suggested order. "Adapt automatically" (default on): after a fight, once 25 new choices are in, the learned order is applied and one chat line lists only the swaps ("priority Holy Shield <-> Judgement."). The old once-a-day "suggests a new priority" notice is gone. The first adjustment after each login ends with "Turn it off in [Options]" (clickable `addon:ProtadinAssistant:options` link).
 
@@ -137,6 +139,8 @@ GitHub repo settings worth having (author does them in the browser): About with 
 - [ ] Optional: update `actions/checkout` to a Node 24 version when the deprecation warning starts to matter.
 - [ ] Optional: in-combat garbage (~7 KB/s) could be cut ~30% more (buff scan, learning on cast) - not worth it now (author agreed to stop at 7 KB/s).
 - [ ] Watch in game: how often the sticky order (1.0.8) changes the priority; tune OVERTURN if it's too rare.
+- [ ] 1.0.9 auto-add of new spells is checked on the model only (author didn't respec yet): the first new spell should print "[Spell] added to the timeline. [Options]".
+- [ ] Holy Shock on Forever (~10 s cooldown) can skip its cooldown (Light's Vigil mark / healed ally). In combat we only see casts, so after such a reset the timeline shows it still cooling until it's pressed. If the author takes it, see how much it bothers.
 - Ideas, not planned: the same addon for other classes (warrior tank and shaman fit best). Rejected ideas: GCD sweep on the hint, "expiring soon" colours, error-catch wrapper, minimap learning-status line, undo button.
 
 ## Working agreements
