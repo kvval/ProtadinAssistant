@@ -1,3 +1,7 @@
+# Protadin Assistant 1.0.9
+
+- **New spells join the timeline.** A spell you learn takes the last place in the priority; one chat line links to the options.
+
 # Protadin Assistant 1.0.8
 
 - **Steady priority.** Spells you press equally stay where they are; the order changes only for a clear habit.

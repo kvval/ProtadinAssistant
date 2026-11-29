@@ -1,7 +1,7 @@
 # Protadin Assistant - project notes
 
 Addon for Protection Paladins in **World of Warcraft: Forever**. Author on CurseForge: Lori Quaid. License: MIT.
-Current version: **1.0.8**, published on CurseForge and GitHub Releases on 2026-11-28 (all releases since 1.0.3 go through GitHub Actions).
+Current version: **1.0.9**, published on CurseForge and GitHub Releases on 2026-11-28 (all releases since 1.0.3 go through GitHub Actions).
 
 Links: [CurseForge](https://www.curseforge.com/wow/addons/protadin-assistant) (project 1826638) · [GitHub](https://github.com/kvval/ProtadinAssistant)
 
@@ -108,7 +108,7 @@ In memory the addon uses spell names (client language). On disk (`ProtadinAssist
 
 - **1.0.8:** learned order sticks - a pair swaps only when the lower spell's Wilson lower bound is above 0.6 (OVERTURN), the same to swap back; ties keep the current order (the old overall-win-rate tie-break made equal spells jitter). Auto-adapt waits for 100 choices after a fresh start (AUTO_MIN). The options line shows "From your play (N choices): ..." where N is the weight that counts, (1 - d^n) / (1 - d): it levels off at ~722 (T:EffectiveChoices). Well Fed (XP food) and Well-Rested slots switch off at max level (GetMaxPlayerLevel; at login and on PLAYER_LEVEL_UP), unless switched by hand. Camp Benefits gives various stats and stays visible at any level (author, 2026-11-28). Real data 2026-11-28: Judgement / Holy Strike / Holy Shield / Consecration all ~55:45 against each other; the seal's pairs sat right at 0.5 and flipped.
 
-- **After 1.0.8 (not released):** a spell learned for the first time on a character (`timeline.seen["Name-Realm"]`, stored by ID) joins the timeline at the end of the priority with "[Spell] added to the timeline. [Options]". The first run after the update and the first 5 s after login only remember the spellbook; new ranks and spells back after a respec keep their old setting; Hammer of Justice and Turn Undead (`D.NOT_ROTATION`) are never added by themselves. Unlearned spells already leave the timeline (it's built from the current spellbook).
+- **1.0.9:** a spell learned for the first time on a character (`timeline.seen["Name-Realm"]`, stored by ID) joins the timeline at the end of the priority with "[Spell] added to the timeline. [Options]". The first run after the update and the first 5 s after login only remember the spellbook; new ranks and spells back after a respec keep their old setting; Hammer of Justice and Turn Undead (`D.NOT_ROTATION`) are never added by themselves. Unlearned spells already leave the timeline (it's built from the current spellbook).
 
 ## Releasing (GitHub + CurseForge)
 
