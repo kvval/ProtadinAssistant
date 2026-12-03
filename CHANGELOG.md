@@ -1,3 +1,9 @@
+# Protadin Assistant 1.1.0
+
+- **XP Food from the game's own data.** All Forever food and drinks with +5% experience, matched to your level.
+- **Items on the buff bar.** Food, Sleeping Bag and Campfire show the item with its count or cooldown.
+- **Food slot follows your bags.** It appears as soon as XP Food is in your bags.
+
 # Protadin Assistant 1.0.9
 
 - **New spells join the timeline.** A spell you learn takes the last place in the priority; one chat line links to the options.

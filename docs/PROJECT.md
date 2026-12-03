@@ -1,7 +1,7 @@
 # Protadin Assistant - project notes
 
 Addon for Protection Paladins in **World of Warcraft: Forever**. Author on CurseForge: Lori Quaid. License: MIT.
-Current version: **1.0.9**, published on CurseForge and GitHub Releases on 2026-11-29 (all releases since 1.0.3 go through GitHub Actions).
+Current version: **1.1.0**, published on CurseForge and GitHub Releases on 2026-12-03 (all releases since 1.0.3 go through GitHub Actions).
 
 Links: [CurseForge](https://www.curseforge.com/wow/addons/protadin-assistant) (project 1826638) · [GitHub](https://github.com/kvval/ProtadinAssistant)
 
@@ -112,7 +112,7 @@ In memory the addon uses spell names (client language). On disk (`ProtadinAssist
 
 - **1.0.9:** a spell learned for the first time on a character (`timeline.seen["Name-Realm"]`, stored by ID) joins the timeline at the end of the priority with "[Spell] added to the timeline. [Options]". The first run after the update and the first 5 s after login only remember the spellbook; new ranks and spells back after a respec keep their old setting; Hammer of Justice and Turn Undead (`D.NOT_ROTATION`) are never added by themselves. Unlearned spells already leave the timeline (it's built from the current spellbook).
 
-- **After 1.0.9 (not released):** XP food rebuilt from the game's own tables (wago.tools, `tools/xp_food_from_game.py`): 115 items eaten with a "Nutritious Food / Drink" spell, each with its required level (`D.XP_FOOD`), and the 15 Well Fed buffs with the XP bonus (`D.XP_WELL_FED`). The old hand-made list had 8 wrong items and missed 41; the "well fed" tooltip check (also wrong: stat food says Well Fed too, and empty tooltips at login were cached as "no") is gone. Items a later patch adds are recognised by their eating spell name. Click eats only food the player's level allows, smallest count first. The food slot counts only an XP Well Fed. Bags are re-checked on BAG_UPDATE_DELAYED (at most once a second) and the food / bag slots switch accordingly unless switched by hand. Item slots (food, sleeping bag, campfire kit) show the item's icon and, under it, the count of the food a click eats / the bag's cooldown / the kit's cooldown or count. All of it uses plain numbers (GetItemCount, GetContainerItemID, GetItemCooldown) - no garbage.
+- **1.1.0:** XP food rebuilt from the game's own tables (wago.tools, `tools/xp_food_from_game.py`): 115 items eaten with a "Nutritious Food / Drink" spell, each with its required level (`D.XP_FOOD`), and the 15 Well Fed buffs with the XP bonus (`D.XP_WELL_FED`). The old hand-made list had 8 wrong items and missed 41; the "well fed" tooltip check (also wrong: stat food says Well Fed too, and empty tooltips at login were cached as "no") is gone. Items a later patch adds are recognised by their eating spell name. Click eats only food the player's level allows, smallest count first. The food slot counts only an XP Well Fed. Bags are re-checked on BAG_UPDATE_DELAYED (at most once a second) and the food / bag slots switch accordingly unless switched by hand. Item slots (food, sleeping bag, campfire kit) show the item's icon and, under it, the count of the food a click eats / the bag's cooldown / the kit's cooldown or count. All of it uses plain numbers (GetItemCount, GetContainerItemID, GetItemCooldown) - no garbage.
 
 ## Releasing (GitHub + CurseForge)
 
