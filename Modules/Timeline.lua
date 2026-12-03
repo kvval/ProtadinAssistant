@@ -800,13 +800,16 @@ function T:AutoAdapt()
 	local swaps = Swaps(cur, order)
 	if #swaps == 0 then return end
 	self:ApplyLearned()
-	local msg = L["priority %s."]:format(table.concat(swaps, ", "))
-	-- the first adjustment after each login also says how to turn it off
-	if not self.offHintShown then
-		self.offHintShown = true
-		msg = msg .. " " .. L["Turn it off in %s."]:format(ns.OptionsLink())
+	-- one chat line per swap, easier to read; the first adjustment after each
+	-- login also says (at the end of its last line) how to turn it off
+	for i, swap in ipairs(swaps) do
+		local msg = L["priority %s."]:format(swap)
+		if i == #swaps and not self.offHintShown then
+			self.offHintShown = true
+			msg = msg .. " " .. L["Turn it off in %s."]:format(ns.OptionsLink())
+		end
+		ns.Print(msg)
 	end
-	ns.Print(msg)
 	if ns.RefreshOptions then ns.RefreshOptions() end
 end
 
