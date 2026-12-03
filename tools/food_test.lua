@@ -172,9 +172,10 @@ ns.Print = oldPrint
 ns.db.buffs.foodOn, ns.db.buffs.bagOn, ns.db.buffs.campOn = true, true, true
 BAGS[0][3] = { D.CAMPFIRE_KIT, 2 }
 B:ApplySettings(); B:UpdateTimers()
-print("food text:", tostring(B.buttons.food.lastText), "food item:", tostring(B.foodItem))
-print("bag text:", tostring(B.buttons.bag.lastText))
-print("camp text:", tostring(B.buttons.camp.lastText))
+print("food count:", tostring(B.buttons.food.lastCount), "food item:", tostring(B.foodItem))
+print("bag cooldown:", tostring(B.buttons.bag.cdStart), tostring(B.buttons.bag.cdDur), "bag count:", "[" .. tostring(B.buttons.bag.lastCount) .. "]")
+print("camp count:", tostring(B.buttons.camp.lastCount), "camp cooldown:", tostring(B.buttons.camp.cdDur))
+print("text under items:", "[" .. tostring(B.buttons.food.lastText) .. "]")
 
 -- garbage: picking food and refreshing the texts must not make tables
 collectgarbage("collect"); collectgarbage("stop")

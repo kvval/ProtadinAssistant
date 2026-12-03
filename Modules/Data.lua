@@ -425,14 +425,14 @@ function ns.PickXPFood()
 	return best, bestCount
 end
 
--- an item's cooldown left in seconds (0 = ready / unknown)
-function ns.ItemCooldownLeft(id)
+-- an item's cooldown: start, duration (0, 0 = ready); nil = can't read it now
+function ns.ItemCooldown(id)
 	local f = (C_Container and C_Container.GetItemCooldown) or GetItemCooldown
-	if not f then return 0 end
+	if not f then return nil end
 	local start, dur = f(id)
-	if type(start) ~= "number" or type(dur) ~= "number" or ns.IsSecret(start) or ns.IsSecret(dur) then return 0 end
-	if start == 0 or dur <= 1.5 then return 0 end
-	return math.max(0, start + dur - GetTime())
+	if type(start) ~= "number" or type(dur) ~= "number" or ns.IsSecret(start) or ns.IsSecret(dur) then return nil end
+	if start == 0 or dur <= 1.5 then return 0, 0 end -- ready (or just the global cooldown)
+	return start, dur
 end
 
 function ns.SleepingBagIcon() return ns.ItemIcon(D.SLEEPING_BAG) end

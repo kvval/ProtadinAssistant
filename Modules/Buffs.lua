@@ -145,6 +145,14 @@ local function CreateSlotButton(parent, key)
 	b.text = b:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
 	b.text:SetPoint("TOP", b, "BOTTOM", 0, -2)
 
+	-- items, the way the action bars show them: the game's own cooldown
+	-- (sweep + numbers) and the count in the bottom right corner
+	b.cd = CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate")
+	b.cd:SetAllPoints(b.icon)
+	b.count = b:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+	b.count:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -1, 2)
+	b.count:SetJustifyH("RIGHT")
+
 	local ag = b.icon:CreateAnimationGroup()
 	ag:SetLooping("BOUNCE")
 	local a = ag:CreateAnimation("Alpha")
@@ -200,6 +208,7 @@ function B:Enable()
 	f:RegisterEvent("SPELLS_CHANGED")
 	f:RegisterEvent("MINIMAP_UPDATE_TRACKING")
 	f:RegisterEvent("BAG_UPDATE_DELAYED")
+	f:RegisterEvent("BAG_UPDATE_COOLDOWN")
 	f:RegisterEvent("PLAYER_REGEN_ENABLED")
 	for _, ev in ipairs({ "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST", "PLAYER_CONTROL_LOST",
 		"PLAYER_CONTROL_GAINED", "UNIT_ENTERED_VEHICLE", "UNIT_EXITED_VEHICLE", "READY_CHECK", "PLAYER_LEVEL_UP" }) do
@@ -392,6 +401,10 @@ function B:OnEvent(event, ...)
 	end
 	if event == "MINIMAP_UPDATE_TRACKING" or event == "SPELLS_CHANGED" or event == "PLAYER_ENTERING_WORLD" then
 		ns.InvalidateTracking()
+	end
+	if event == "BAG_UPDATE_COOLDOWN" then
+		self:UpdateItemCooldowns()
+		return
 	end
 	if event == "BAG_UPDATE_DELAYED" then
 		-- bags changed: at most once a second look for XP food again, switch the
@@ -619,31 +632,46 @@ function B:ItemSlotIcon(key)
 	elseif key == "camp" then return ns.CampfireKitIcon() end
 end
 
--- under an item: food - how many of the one a click eats; sleeping bag - its
--- cooldown; campfire kit - its cooldown, else how many kits
-local function ItemText(self, key)
-	local D = ns.D
-	if key == "food" then
-		local n = self.foodItem and ns.ItemCount(self.foodItem) or 0
-		return n > 0 and tostring(n) or ""
-	elseif key == "bag" then
-		local cd = ns.ItemCooldownLeft(D.SLEEPING_BAG)
-		return cd > 0 and ns.FormatTime(cd) or ""
-	elseif key == "camp" then
-		local cd = ns.ItemCooldownLeft(D.CAMPFIRE_KIT)
-		if cd > 0 then return ns.FormatTime(cd) end
-		local n = ns.ItemCount(D.CAMPFIRE_KIT)
-		return n > 0 and tostring(n) or ""
-	end
+local ITEM_SLOT = { food = true, bag = true, camp = true }
+
+-- the item behind an item slot (food: the one a click eats)
+function B:SlotItem(key)
+	if key == "food" then return self.foodItem
+	elseif key == "bag" then return ns.D.SLEEPING_BAG
+	elseif key == "camp" then return ns.D.CAMPFIRE_KIT end
 end
 
-local ITEM_SLOT = { food = true, bag = true, camp = true }
+-- count in the corner: food and campfire kits (consumables); the bag has none
+local function ItemCountText(self, key)
+	if key == "bag" then return "" end
+	local id = self:SlotItem(key)
+	local n = id and ns.ItemCount(id) or 0
+	return n > 0 and tostring(n) or ""
+end
+
+-- the game's cooldown sweep on item slots; set only when it changes
+function B:UpdateItemCooldowns()
+	for key in pairs(ITEM_SLOT) do
+		local b, id = self.buttons[key], self:SlotItem(key)
+		if b and b.cd then
+			local start, dur = 0, 0
+			if id then start, dur = ns.ItemCooldown(id) end
+			if start ~= nil and (b.cdStart ~= start or b.cdDur ~= dur) then
+				b.cdStart, b.cdDur = start, dur
+				if dur > 0 then b.cd:SetCooldown(start, dur)
+				elseif b.cd.Clear then b.cd:Clear()
+				else b.cd:SetCooldown(0, 0) end
+			end
+		end
+	end
+end
 
 function B:UpdateTimer(key)
 	local b, r = self.buttons[key], self.state[key]
 	if ITEM_SLOT[key] then
-		local t = ItemText(self, key)
-		if b.lastText ~= t then b.lastText = t; b.text:SetText(t) end
+		local t = ItemCountText(self, key)
+		if b.lastCount ~= t then b.lastCount = t; b.count:SetText(t) end
+		if b.lastText ~= "" then b.lastText = ""; b.text:SetText("") end
 		return
 	end
 	if not (r and r.ok) then return end
@@ -658,6 +686,8 @@ end
 
 function B:UpdateTimers()
 	for _, s in ipairs(self.SLOTS) do self:UpdateTimer(s.key) end
+	-- plain numbers, set only on change; also catches the food item changing
+	self:UpdateItemCooldowns()
 end
 
 function B:Debug()
