@@ -67,6 +67,12 @@ Test character: Lori-Quaid (Protection paladin, English client).
 
 In memory the addon uses spell names (client language). On disk (`ProtadinAssistantDB`, `storeVersion = 2`) everything spell-related is keyed by spell ID of rank 1: priority list, enabled spells, learned cooldowns, learning data (wins, avail, seals) and the chosen aura / blessing / tracking. `ns.LoadStored` converts IDs to names at login, `ns.SaveStored` back at logout (`PLAYER_LOGOUT`). Learned data survives a client language change. Non-paladin logins don't convert, so they leave the data untouched. Old name-keyed data (before 1.0.6) is converted on the first logout.
 
+## Game data (WoW Forever tables)
+
+The client's DB2 tables for Forever (product `wowf`) are on wago.tools as CSV: `https://wago.tools/db2/<Table>/csv?build=1.60.1.71139` (builds: `https://wago.tools/api/builds`, key `wowf`). Useful tables: SpellName, SpellEffect (EffectTriggerSpell, EffectAura), ItemSparse (Display_lang, RequiredLevel), ItemEffect + ItemXItemEffect (item -> use spell). Use them for any spell / item fact instead of guides or hand-made lists (Wowhead blocks scripts with 403).
+- `tools/xp_food_from_game.py [build]` prints `XP_FOOD` / `XP_WELL_FED` for `Modules/Data.lua`; rerun after a Forever patch.
+- Facts found there (build 71139): XP food is eaten with spells named "Nutritious Food" (47) / "Nutritious Drink" (13); they are the only spells that apply the 15 XP Well Fed buffs; 115 items use them (3 unnamed); required levels 1-55.
+
 ## Code layout
 
 | File | Role |
@@ -141,6 +147,7 @@ GitHub repo settings worth having (author does them in the browser): About with 
 - [ ] Optional: update `actions/checkout` to a Node 24 version when the deprecation warning starts to matter.
 - [ ] Optional: in-combat garbage (~7 KB/s) could be cut ~30% more (buff scan, learning on cast) - not worth it now (author agreed to stop at 7 KB/s).
 - [ ] Watch in game: how often the sticky order (1.0.8) changes the priority; tune OVERTURN if it's too rare.
+- [x] 1.1.0 XP food / item slots checked in game by the author (2026-12-03).
 - [ ] 1.0.9 auto-add of new spells is checked on the model only (author didn't respec yet): the first new spell should print "[Spell] added to the timeline. [Options]".
 - [ ] Holy Shock on Forever (~10 s cooldown) can skip its cooldown (Light's Vigil mark / healed ally). In combat we only see casts, so after such a reset the timeline shows it still cooling until it's pressed. If the author takes it, see how much it bothers.
 - Ideas, not planned: the same addon for other classes (warrior tank and shaman fit best). Rejected ideas: GCD sweep on the hint, "expiring soon" colours, error-catch wrapper, minimap learning-status line, undo button.
