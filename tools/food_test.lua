@@ -102,19 +102,96 @@ for _, m in ipairs(ns.modules) do m:Enable() end
 print("modules enabled:", #ns.modules)
 
 
-BAGS = { [0] = { {12210, 3}, {2683, 15} }, [1] = { {99999, 2}, {4540, 1} } }
-local TIPS = { [99999] = { "Mystery Stew", "Use: Restores health. If you eat for 10 sec you will become well fed and gain 5% experience." },
-               [4540] = { "Tough Hunk of Bread", "Use: Restores 61 health over 18 sec." } }
+-- XP food: only Forever's +5% XP food, by level; the item and its count are shown
+local B, D = ns.buffs, ns.D
+names[1248377], names[1249906] = "Nutritious Food", "Nutritious Drink"
+ns.BuildNames()
+local now = 1000
+GetTime = function() return now end
+local level = 60
+UnitLevel = function() return level end
+BAGS = {}
+local SPELL = { [999001] = "Nutritious Food", [4540] = "Food" } -- eating spell by item
+local loaded = { [999001] = false }
 C_Container = {
   GetContainerNumSlots = function(bag) return BAGS[bag] and #BAGS[bag] or 0 end,
-  GetContainerItemInfo = function(bag, slot) local e = BAGS[bag] and BAGS[bag][slot]; if e then return { itemID = e[1], stackCount = e[2] } end end,
+  GetContainerItemID = function(bag, slot) local e = BAGS[bag] and BAGS[bag][slot]; return e and e[1] end,
+  GetItemCooldown = function(id) if id == D.SLEEPING_BAG then return now - 10, 60, 1 end return 0, 0, 1 end,
 }
-C_Item.GetItemCount = function(id) for _, b in pairs(BAGS) do for _, e in ipairs(b) do if e[1] == id then return e[2] end end end return 0 end
-C_TooltipInfo = { GetBagItem = function(bag, slot) local id = BAGS[bag][slot][1]; local l = {}; for _, t in ipairs(TIPS[id] or { "x" }) do l[#l+1] = { leftText = t } end; return { lines = l } end }
+C_Item.GetItemCount = function(id) local n = 0 for _, b in pairs(BAGS) do for _, e in ipairs(b) do if e[1] == id then n = n + e[2] end end end return n end
+C_Item.GetItemSpell = function(id) if loaded[id] == false then return nil end return SPELL[id] end
+C_Item.GetItemInfo = function(id) if id == 999001 then return "New Stew", nil, 1, 10, 20 end end
+local function pick() local id, n = ns.PickXPFood(); return tostring(id) .. "x" .. tostring(n) end
 
-print("pick 1:", ns.PickXPFood())
-BAGS[1][1] = nil
-print("pick 2 (mystery stew eaten):", ns.PickXPFood())
-BAGS = { [0] = { {4540, 5} } }
-print("pick 3 (only bread):", tostring((ns.PickXPFood())))
+-- Roast Raptor (lvl 15) x3, Crab Cake (lvl 5) x15, Charred Wolf Meat (no XP) x1, bread x1
+BAGS = { [0] = { {12210, 3}, {2683, 15} }, [1] = { {2679, 1}, {4540, 1} } }
+print("pick, level 60:", pick())
+level = 10
+print("pick, level 10:", pick())
+level = 60
+-- food from a later patch (not in the table), recognised by its eating spell once loaded
+BAGS[1][3] = { 999001, 2 }
+ns.ScanBagsForXPFood()
+print("unloaded new food not picked:", pick())
+loaded[999001] = nil
+ns.ScanBagsForXPFood()
+print("loaded new food picked:", pick())
+level = 15
+print("new food above level skipped:", pick())
+level = 60
+
+-- only the XP Well Fed counts
+local AURA
+C_UnitAuras.GetAuraDataByIndex = function(_, i) if i == 1 then return AURA end end
+B.loading = false
+AURA = { name = "Well Fed", spellId = 19705, sourceUnit = "player", icon = 136000, expirationTime = now + 900, duration = 900, auraInstanceID = 7 }
+B:Scan()
+print("stat Well Fed counts:", tostring(B.state.food.ok))
+AURA = { name = "Well Fed", spellId = 1248422, sourceUnit = "player", icon = 136000, expirationTime = now + 900, duration = 900, auraInstanceID = 8 }
+B:Scan()
+print("XP Well Fed counts:", tostring(B.state.food.ok))
+
+-- dying drops Well Fed: no chat line, the slot just blinks
+local said = {}
+local oldPrint = ns.Print
+ns.Print = function(...) said[#said + 1] = table.concat({...}, " ") end
+ns.db.buffs.chat = true
+UnitIsDeadOrGhost = function() return true end
+AURA = nil
+B:Scan()
+print("death -> chat lines:", #said, "food ok:", tostring(B.state.food.ok))
+UnitIsDeadOrGhost = function() return false end
+AURA = { name = "Well Fed", spellId = 1248422, sourceUnit = "player", icon = 136000, expirationTime = now + 900, duration = 900, auraInstanceID = 9 }
+B:Scan()
+AURA = nil
+B:Scan()
+print("normal fade -> chat lines:", #said)
+ns.Print = oldPrint
+
+-- the item and its count / cooldown under the icon
+ns.db.buffs.foodOn, ns.db.buffs.bagOn, ns.db.buffs.campOn = true, true, true
+BAGS[0][3] = { D.CAMPFIRE_KIT, 2 }
+B:ApplySettings(); B:UpdateTimers()
+print("food text:", tostring(B.buttons.food.lastText), "food item:", tostring(B.foodItem))
+print("bag text:", tostring(B.buttons.bag.lastText))
+print("camp text:", tostring(B.buttons.camp.lastText))
+
+-- garbage: picking food and refreshing the texts must not make tables
+collectgarbage("collect"); collectgarbage("stop")
+local before = collectgarbage("count")
+for _ = 1, 1000 do ns.PickXPFood() end
+local pickKB = collectgarbage("count") - before
+before = collectgarbage("count")
+for _ = 1, 1000 do now = now + 0.25; B:UpdateTimer("camp"); B:UpdateTimer("food") end
+local textKB = collectgarbage("count") - before
+collectgarbage("restart")
+print(("garbage per pick: %.2f KB, per text update: %.2f KB"):format(pickKB / 1000, textKB / 1000))
+-- a burst of bag changes: one check a second later
+local timers, pending = 0, nil
+C_Timer.After = function(_, f) timers = timers + 1; pending = f end
+for _ = 1, 20 do B:OnEvent("BAG_UPDATE_DELAYED") end
+print("bag burst -> checks scheduled:", timers)
+pending()
+B:OnEvent("BAG_UPDATE_DELAYED")
+print("next change after the check -> scheduled again:", timers)
 print("FOOD TEST DONE")

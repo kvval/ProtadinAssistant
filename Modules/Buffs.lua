@@ -322,6 +322,7 @@ function B:EndLoading()
 		self.loading = false
 		if not self.autoSlotsDone then
 			self.autoSlotsDone = true
+			ns.ScanBagsForXPFood()
 			self:AutoSlots()
 		end
 		self:Scan()
@@ -393,8 +394,18 @@ function B:OnEvent(event, ...)
 		ns.InvalidateTracking()
 	end
 	if event == "BAG_UPDATE_DELAYED" then
-		-- food in the bags changed: pick again (secure button -> out of combat)
-		self:ApplySettings()
+		-- bags changed: at most once a second look for XP food again, switch the
+		-- food / bag slots by what's there (unless switched by hand) and pick
+		-- the food to eat (secure button -> out of combat)
+		if not self.bagCheckDue then
+			self.bagCheckDue = true
+			C_Timer.After(1, function()
+				B.bagCheckDue = false
+				ns.ScanBagsForXPFood()
+				if B.autoSlotsDone then B:AutoSlots() end
+				B:ApplySettings()
+			end)
+		end
 		return
 	end
 	if event == "SPELLS_CHANGED" or event == "PLAYER_ENTERING_WORLD" then
@@ -434,7 +445,6 @@ function B:IsRelevantAura(a)
 	return (base and self.blessingSet and self.blessingSet[base])
 		or (self.auraSet and self.auraSet[name])
 		or name == N.RF or name == N.WellFed or name == N.WellRested or name == N.CampBenefits
-		or (not ns.IsSecret(a.icon) and a.icon == D.WELL_FED_ICON)
 		or (id ~= nil and (id == D.WELL_RESTED or id == (D.CAMP_BENEFITS or self.db.campBenefitsId)))
 		or false
 end
@@ -478,7 +488,8 @@ function B:Scan()
 			res.aura.wrong, res.aura.wrongInstance = name, a.auraInstanceID
 		elseif name == N.RF then
 			take("rf")
-		elseif name == N.WellFed or (not ns.IsSecret(a.icon) and a.icon == D.WELL_FED_ICON) then
+		elseif name == N.WellFed and (id == nil or D.xpWellFed[id]) then
+			-- only the Well Fed with the XP bonus (id unreadable: can't tell, count it)
 			take("food")
 		elseif name == N.WellRested or id == D.WELL_RESTED then
 			take("bag")
@@ -570,22 +581,21 @@ function B:Render(key)
 	local want = self:WantName(key)
 	b.tipTitle = want
 	if r.ok then
-		b.icon:SetTexture(r.icon)
+		b.icon:SetTexture(self:ItemSlotIcon(key) or r.icon)
 		b.icon:SetDesaturated(false)
 		b.border:SetColorTexture(0, 0, 0, 1)
 		if b.blink:IsPlaying() then b.blink:Stop() end
 		b.tipText = nil
 	else
-		local icon
-		if key == "bag" then icon = ns.SleepingBagIcon()
-		elseif key == "camp" then icon = ns.CampfireKitIcon()
-		elseif key == "food" then icon = self.foodItem and ns.ItemIcon(self.foodItem) or ns.D.WELL_FED_ICON
-		else icon = select(2, ns.GetSpellInfo(want)) end
+		local icon = self:ItemSlotIcon(key)
+		if not icon and key ~= "food" then icon = select(2, ns.GetSpellInfo(want)) end
+		if key == "food" then icon = icon or ns.D.WELL_FED_ICON end
 		b.icon:SetTexture(icon or 134400)
 		b.icon:SetDesaturated(true)
 		b.border:SetColorTexture(1, 0.1, 0.1, 1)
 		if not b.blink:IsPlaying() then b.blink:Play() end
 		b.text:SetText("")
+		b.lastText = nil
 		if r.wrong then
 			b.tipText = L["Active: %s. Click to cast %s."]:format(r.wrong, want or "?")
 		elseif key == "food" then
@@ -602,8 +612,40 @@ function B:Render(key)
 	self:UpdateTimer(key)
 end
 
+-- food, sleeping bag, campfire kit: the item is shown, not the buff
+function B:ItemSlotIcon(key)
+	if key == "food" then return self.foodItem and ns.ItemIcon(self.foodItem) or nil
+	elseif key == "bag" then return ns.SleepingBagIcon()
+	elseif key == "camp" then return ns.CampfireKitIcon() end
+end
+
+-- under an item: food - how many of the one a click eats; sleeping bag - its
+-- cooldown; campfire kit - its cooldown, else how many kits
+local function ItemText(self, key)
+	local D = ns.D
+	if key == "food" then
+		local n = self.foodItem and ns.ItemCount(self.foodItem) or 0
+		return n > 0 and tostring(n) or ""
+	elseif key == "bag" then
+		local cd = ns.ItemCooldownLeft(D.SLEEPING_BAG)
+		return cd > 0 and ns.FormatTime(cd) or ""
+	elseif key == "camp" then
+		local cd = ns.ItemCooldownLeft(D.CAMPFIRE_KIT)
+		if cd > 0 then return ns.FormatTime(cd) end
+		local n = ns.ItemCount(D.CAMPFIRE_KIT)
+		return n > 0 and tostring(n) or ""
+	end
+end
+
+local ITEM_SLOT = { food = true, bag = true, camp = true }
+
 function B:UpdateTimer(key)
 	local b, r = self.buttons[key], self.state[key]
+	if ITEM_SLOT[key] then
+		local t = ItemText(self, key)
+		if b.lastText ~= t then b.lastText = t; b.text:SetText(t) end
+		return
+	end
 	if not (r and r.ok) then return end
 	local exp = r.expires
 	if exp and not ns.IsSecret(exp) and exp > 0 then
