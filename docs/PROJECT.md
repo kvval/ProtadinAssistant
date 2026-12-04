@@ -150,6 +150,7 @@ GitHub repo settings worth having (author does them in the browser): About with 
 - [ ] Optional: in-combat garbage (~7 KB/s) could be cut ~30% more (buff scan, learning on cast) - not worth it now (author agreed to stop at 7 KB/s).
 - [ ] Watch in game: how often the sticky order (1.0.8) changes the priority; tune OVERTURN if it's too rare.
 - [x] 1.1.0 XP food / item slots checked in game by the author (2026-12-03).
+- [ ] Unreleased after 1.1.0 (in the author's client since 2026-12-03): item slots like the action bars (count in the corner, game cooldown sweep on the sleeping bag) and one chat line per priority swap. Check in game, then release on the author's OK (next: 1.1.1).
 - [ ] 1.0.9 auto-add of new spells is checked on the model only (author didn't respec yet): the first new spell should print "[Spell] added to the timeline. [Options]".
 - [ ] Holy Shock on Forever (~10 s cooldown) can skip its cooldown (Light's Vigil mark / healed ally). In combat we only see casts, so after such a reset the timeline shows it still cooling until it's pressed. If the author takes it, see how much it bothers.
 - Ideas, not planned: the same addon for other classes (warrior tank and shaman fit best). Rejected ideas: GCD sweep on the hint, "expiring soon" colours, error-catch wrapper, minimap learning-status line, undo button.
